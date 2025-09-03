@@ -7,13 +7,17 @@ A real-time multiplayer Animal Chess (Dou Shou Qi / Jungle Chess) game built wit
 - **Real-time multiplayer gameplay** - Play with friends in real-time using WebSocket
 - **Room-based system** - Create or join rooms using unique 6-character codes
 - **Complete Animal Chess rules** - Full implementation of traditional Jungle Chess rules
+- **Enhanced visual experience** - Beautiful terrain styling with water, traps, and castle dens
 - **Turn order selection** - Players can choose who goes first
 - **Player reconnection support** - Rejoin games after temporary disconnection
 - **Responsive design** - Works perfectly on desktop, tablet, and mobile devices
 - **Game state persistence** - Games continue even after temporary disconnections
-- **Win/lose animations** - Confetti celebrations and motivational messages
+- **Win/lose animations** - Spectacular confetti celebrations and motivational messages
 - **Multiple concurrent games** - Support for many simultaneous game rooms
 - **Interactive rules guide** - Built-in game rules modal for easy learning
+- **Smart hover effects** - Visual feedback for pieces, moves, and special terrain
+- **Board rotation** - Red player sees the board rotated for better perspective
+- **Connection status indicator** - Real-time connection monitoring
 
 ## Game Rules
 
@@ -34,17 +38,22 @@ Animal Chess is a traditional Chinese strategy board game for two players, playe
 8. **🐭 Rat (1)** - Smallest but clever
 
 ### 🌊 Special Rules
-- **Water Squares**: Only rats can enter the blue water areas
+- **Water Squares**: Only rats can enter the blue water areas (beautifully rendered with water gradients)
 - **Water Jumping**: Lions and tigers can jump over water horizontally or vertically (blocked if a rat is in the water)
 - **Rat vs Elephant**: The tiny rat can capture the mighty elephant!
-- **Traps**: Animals in opponent's trap squares can be captured by any animal
+- **Traps**: Animals in opponent's trap squares (marked with colored borders) can be captured by any animal
 - **Dens**: Animals cannot enter their own den, only the opponent's den to win
+- **Victory Dens**: Each den is marked with a distinctive 🏰 castle icon and golden shimmer effects
+- **Terrain Boundaries**: Animals on land cannot capture animals in water and vice versa
 
 ### 🎮 Basic Gameplay
 - Animals move one square at a time (horizontally or vertically, not diagonally)
 - Higher-ranked animals can capture lower-ranked animals
 - Animals of the same rank can capture each other
 - The game alternates turns between red and blue players
+- **Visual Feedback**: Hover over pieces to see them enlarge, click to see possible moves highlighted with white dots
+- **Enhanced UI**: Selected pieces glow with golden highlights, possible moves show green indicators
+- **Terrain Awareness**: Different visual styles for water (blue gradients), traps (colored borders), and dens (castle icons with shimmer effects)
 
 ## Setup Instructions
 
@@ -81,9 +90,14 @@ Animal Chess is a traditional Chinese strategy board game for two players, playe
 
 1. **🏠 Join a Game:** Create a room or join with a room code
 2. **🎯 Turn Order:** The first player (red) chooses who starts first  
-3. **🎮 Make Moves:** Click on your animal, then click on a highlighted square to move
-4. **🏆 Win the Game:** Either enter the opponent's den or capture all their animals
-5. **🎉 Celebrate:** Enjoy the confetti if you win, or get motivated by encouragement messages!
+3. **🎮 Make Moves:** 
+   - Hover over your animals to see them enlarge
+   - Click on your animal to select it (golden glow effect)
+   - Click on a highlighted square with a white dot to move
+   - Watch the smooth animations and visual feedback
+4. **🏰 Victory Conditions:** Either enter the opponent's den (marked with 🏰 castle icon) or capture all their animals
+5. **🎉 Celebrate:** Enjoy the spectacular confetti celebration if you win, or get motivated by encouragement messages!
+6. **🔄 Play Again:** Click the "Play Again" button for instant rematches
 
 ## Technical Architecture
 
@@ -109,9 +123,12 @@ Animal Chess is a traditional Chinese strategy board game for two players, playe
 - `src/routes/api.js` - REST API endpoints
 
 #### Client Side:
-- `public/components/game/game-manager.js` - Game UI and interaction logic
+- `public/components/game/game-manager.js` - Game UI and interaction logic with enhanced visual effects
+- `public/components/game/game-styles.css` - Beautiful styling for board, pieces, terrain, and animations
 - `public/components/room/room-manager.js` - Room management interface
+- `public/components/room/room-styles.css` - Room styling with connection status indicators
 - `public/components/shared/utils.js` - Shared utility functions
+- `public/styles/style.css` - Global styling and responsive design
 
 ## Game States
 
@@ -173,17 +190,19 @@ animal-chess-game/
 
 1. **New Game Rules**: Modify `src/game/AnimalChessGame.js`
 2. **UI Changes**: Update files in `public/components/`
-3. **Server Logic**: Extend controllers in `src/controllers/`
-4. **Styling**: Edit CSS files in `public/components/` and `public/styles/`
+3. **Visual Enhancements**: Edit `public/components/game/game-styles.css` for styling
+4. **Server Logic**: Extend controllers in `src/controllers/`
+5. **Animations**: Add new CSS animations and transitions in style files
 
 ### 🎨 Customization
 
-The game is built with a modular architecture making it easy to:
-- Add new animal types and rules
-- Customize the board layout and design
-- Implement new game modes
-- Add sound effects and enhanced animations
-- Create tournament features
+The game features a rich visual design system making it easy to:
+- Customize animal icons and piece styling (currently 42px for desktop)
+- Modify terrain appearance (water gradients, trap borders, den castle effects)
+- Add new visual effects and animations (hover effects, confetti, glows)
+- Implement new game modes with different visual themes
+- Create tournament features with enhanced UI
+- Customize the color scheme and board appearance
 
 ## Troubleshooting
 
@@ -204,6 +223,12 @@ The game is built with a modular architecture making it easy to:
 4. **📱 Mobile Issues**: 
    - Ensure touch events are enabled in your mobile browser
    - Try refreshing the page if interface becomes unresponsive
+   - Animal icons are optimized for touch interaction
+
+5. **🎨 Visual Issues**:
+   - If visual effects don't appear, try clearing browser cache
+   - Ensure CSS animations are enabled in your browser settings
+   - Connection status pill appears in bottom-left corner
 
 ### 🐛 Debug Mode:
 
@@ -213,8 +238,10 @@ Enable console logging by opening browser dev tools (F12) and monitoring the con
 
 - **🚀 Fast**: Lightweight vanilla JavaScript with no framework overhead
 - **⚡ Efficient**: Optimized Socket.IO events for minimal network traffic  
-- **📱 Mobile-Optimized**: Responsive design that works great on all devices
+- **📱 Mobile-Optimized**: Responsive design that works great on all devices with touch-friendly controls
 - **🔄 Real-time**: Sub-100ms move synchronization between players
+- **🎨 Smooth Animations**: 60fps CSS animations and transitions for enhanced user experience
+- **💾 Optimized Assets**: Lightweight styling with efficient CSS for fast loading
 
 ## License
 
