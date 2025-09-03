@@ -210,6 +210,15 @@
     color: #0d47a1;
 }
 
+/* Board Rotation for Red Player */
+.animal-chess-board.rotated-for-red {
+    transform: rotate(180deg);
+}
+
+.animal-chess-board.rotated-for-red .piece {
+    transform: rotate(180deg);
+}
+
 /* Game Controls */
 .game-controls {
     display: flex;

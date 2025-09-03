@@ -186,9 +186,23 @@ class GameManager {
     renderBoard() {
         this.gameBoard.innerHTML = '';
         
+        // Determine if we should rotate the board (for red player)
+        const shouldRotate = this.myColor === 'red';
+        
+        // Add visual class to indicate rotation
+        if (shouldRotate) {
+            this.gameBoard.classList.add('rotated-for-red');
+        } else {
+            this.gameBoard.classList.remove('rotated-for-red');
+        }
+        
         // Create 9x7 board (9 rows, 7 columns)
         for (let row = 0; row < 9; row++) {
             for (let col = 0; col < 7; col++) {
+                // Calculate display position (rotate for red player)
+                const displayRow = shouldRotate ? (8 - row) : row;
+                const displayCol = shouldRotate ? (6 - col) : col;
+                
                 const square = document.createElement('div');
                 square.className = this.getSquareClass(row, col);
                 square.dataset.row = row;
@@ -201,7 +215,7 @@ class GameManager {
                     square.appendChild(pieceElement);
                 }
                 
-                // Add click handler
+                // Add click handler (always use logical position)
                 square.addEventListener('click', () => this.handleSquareClick(row, col));
                 
                 this.gameBoard.appendChild(square);
