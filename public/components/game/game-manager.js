@@ -58,7 +58,7 @@ class GameManager {
         this.resetGameBtn.addEventListener('click', () => this.requestNewGame());
         
         // Modal controls
-        this.playAgainBtn.addEventListener('click', () => this.requestNewGame());
+        this.playAgainBtn.addEventListener('click', () => this.playAgain());
         this.closeModalBtn.addEventListener('click', () => this.hideGameOverModal());
         
         // Turn order selection
@@ -354,6 +354,28 @@ class GameManager {
         this.socket.emit('request-new-game');
     }
 
+    playAgain() {
+        this.closeModal();
+        
+        // Use the same logic as resetGame for consistency
+        const playerCount = Object.keys(this.gameState?.players || {}).length;
+        
+        if (playerCount < 2) {
+            // Single player - immediate reset
+            this.socket.emit('request-new-game');
+        } else {
+            // Two players - show confirmation and request
+            this.socket.emit('request-new-game');
+        }
+    }
+
+    closeModal() {
+        this.gameOverModal.classList.add('hidden');
+        // Also hide confetti when closing modal
+        this.confettiContainer.classList.add('hidden');
+        this.confettiContainer.innerHTML = '';
+    }
+
     selectTurnOrder(choice) {
         this.socket.emit('select-turn-order', { choice });
         this.hideTurnOrderModal();
@@ -443,11 +465,18 @@ class GameManager {
         const modalContent = this.gameOverModal.querySelector('.modal-content');
         modalContent.className = `modal-content ${isWinner ? 'winner' : 'loser'}`;
         
+        // Update title class for proper styling
+        if (isWinner) {
+            this.gameOverTitle.className = 'winner-title';
+        } else {
+            this.gameOverTitle.className = 'loser-title';
+        }
+        
         this.gameOverModal.classList.remove('hidden');
         
         // Show confetti for winner
         if (isWinner) {
-            this.showConfetti();
+            this.createConfetti();
         }
     }
 
@@ -474,23 +503,68 @@ class GameManager {
         this.rulesModal.classList.add('hidden');
     }
 
-    showConfetti() {
+    createConfetti() {
+        // Clear any existing confetti
+        this.confettiContainer.innerHTML = '';
         this.confettiContainer.classList.remove('hidden');
         
-        // Create confetti pieces
-        for (let i = 0; i < 100; i++) {
-            const confetti = document.createElement('div');
-            confetti.className = 'confetti-piece';
-            confetti.style.left = Math.random() * 100 + 'vw';
-            confetti.style.animationDelay = Math.random() * 3 + 's';
-            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
-            this.confettiContainer.appendChild(confetti);
+        // Create multiple waves of confetti
+        for (let wave = 0; wave < 3; wave++) {
+            setTimeout(() => {
+                this.createConfettiWave();
+            }, wave * 500);
         }
         
-        // Remove confetti after animation
+        // Hide confetti container after animation completes
         setTimeout(() => {
-            this.hideConfetti();
-        }, 5000);
+            this.confettiContainer.classList.add('hidden');
+            this.confettiContainer.innerHTML = '';
+        }, 4000);
+    }
+
+    createConfettiWave() {
+        const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b', '#6c5ce7', '#a29bfe'];
+        const confettiCount = 50;
+        
+        for (let i = 0; i < confettiCount; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti-piece';
+            
+            // Random positioning and timing
+            const startX = Math.random() * window.innerWidth;
+            const animationDuration = 3 + Math.random() * 2; // 3-5 seconds
+            const delay = Math.random() * 1000; // 0-1 second delay
+            
+            confetti.style.left = startX + 'px';
+            confetti.style.animationDuration = animationDuration + 's';
+            confetti.style.animationDelay = delay + 'ms';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Random size and shape variation
+            const size = 8 + Math.random() * 6; // 8-14px
+            confetti.style.width = size + 'px';
+            confetti.style.height = size + 'px';
+            
+            // Add random rotation for more dynamic effect
+            const rotation = Math.random() * 360;
+            confetti.style.transform = `rotate(${rotation}deg)`;
+            
+            // Add random border-radius for shape variety
+            if (Math.random() > 0.5) {
+                confetti.style.borderRadius = '50%';
+            } else {
+                confetti.style.borderRadius = `${Math.random() * 50}%`;
+            }
+            
+            this.confettiContainer.appendChild(confetti);
+            
+            // Remove confetti piece after animation
+            setTimeout(() => {
+                if (confetti.parentNode) {
+                    confetti.parentNode.removeChild(confetti);
+                }
+            }, (animationDuration + 1) * 1000 + delay);
+        }
     }
 
     hideConfetti() {
@@ -504,6 +578,11 @@ class GameManager {
         this.possibleMoves = [];
         this.isMyTurn = false;
         this.myColor = null;
+        
+        // Clear confetti when clearing game state
+        this.confettiContainer.classList.add('hidden');
+        this.confettiContainer.innerHTML = '';
+        
         this.hideGameOverModal();
         this.hideTurnOrderModal();
     }

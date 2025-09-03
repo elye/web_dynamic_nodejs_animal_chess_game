@@ -16,13 +16,12 @@ body {
 }
 
 .container {
-    max-width: 900px;
+    max-width: 800px;
     width: 100%;
     background: rgba(255, 255, 255, 0.95);
     border-radius: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
     overflow: hidden;
-    position: relative;
 }
 
 /* Utility Classes */
@@ -58,35 +57,32 @@ body {
     position: fixed;
     bottom: 20px;
     left: 20px;
-    background: rgba(0, 0, 0, 0.8);
-    color: white;
-    padding: 8px 12px;
-    border-radius: 20px;
-    font-size: 12px;
     display: flex;
     align-items: center;
     gap: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px 15px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-size: 0.9rem;
     z-index: 1000;
 }
 
 .status-indicator {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #666;
+    font-size: 1.2rem;
 }
 
 .status-indicator.connected {
-    background: #4CAF50;
+    color: #27ae60;
 }
 
 .status-indicator.connecting {
-    background: #ff9800;
-    animation: pulse 1s infinite;
+    color: #f39c12;
+    animation: pulse 1.5s infinite;
 }
 
 .status-indicator.disconnected {
-    background: #f44336;
+    color: #e74c3c;
 }
 
 @keyframes pulse {
@@ -114,9 +110,10 @@ body {
     }
     
     .connection-status {
-        bottom: 15px;
-        left: 15px;
-        font-size: 11px;
-        padding: 6px 10px;
+        position: relative;
+        bottom: auto;
+        left: auto;
+        margin: 20px;
+        justify-content: center;
     }
 }
