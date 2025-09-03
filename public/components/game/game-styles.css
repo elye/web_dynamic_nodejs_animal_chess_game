@@ -121,18 +121,59 @@
 }
 
 .square.den {
-    border: 4px solid;
-    background: radial-gradient(circle, rgba(255,255,255,0.5), transparent);
+    border: 6px solid;
+    background: radial-gradient(circle, rgba(255,255,255,0.8), rgba(255,223,0,0.2));
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.3);
+    position: relative;
+    overflow: visible;
+}
+
+.square.den::before {
+    content: '🏰';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem;
+    opacity: 0.4;
+    z-index: 1;
+    pointer-events: none;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.square.den::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border: 3px solid transparent;
+    border-radius: 8px;
+    background: linear-gradient(45deg, transparent 25%, rgba(255,255,255,0.3) 25%, rgba(255,255,255,0.3) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.3) 75%);
+    background-size: 8px 8px;
+    animation: den-shimmer 3s ease-in-out infinite;
+    z-index: 0;
 }
 
 .square.red-den {
-    border-color: #c62828;
-    background: radial-gradient(circle, rgba(198,40,40,0.4), #DEB887);
+    border-color: #b71c1c;
+    background: radial-gradient(circle, rgba(183,28,28,0.6), rgba(255,223,0,0.3), rgba(183,28,28,0.2));
+    box-shadow: 0 0 20px rgba(183, 28, 28, 0.7), inset 0 0 25px rgba(255, 255, 255, 0.2);
+}
+
+.square.red-den::before {
+    color: #b71c1c;
 }
 
 .square.blue-den {
-    border-color: #1565c0;
-    background: radial-gradient(circle, rgba(21,101,192,0.4), #DEB887);
+    border-color: #0d47a1;
+    background: radial-gradient(circle, rgba(13,71,161,0.6), rgba(255,223,0,0.3), rgba(13,71,161,0.2));
+    box-shadow: 0 0 20px rgba(13, 71, 161, 0.7), inset 0 0 25px rgba(255, 255, 255, 0.2);
+}
+
+.square.blue-den::before {
+    color: #0d47a1;
 }
 
 /* Selection and move indicators */
@@ -146,6 +187,17 @@
 @keyframes glow {
     from { box-shadow: 0 0 15px rgba(255, 215, 0, 0.7); }
     to { box-shadow: 0 0 25px rgba(255, 215, 0, 1); }
+}
+
+@keyframes den-shimmer {
+    0%, 100% {
+        background-position: 0% 0%;
+        opacity: 0.3;
+    }
+    50% {
+        background-position: 100% 100%;
+        opacity: 0.6;
+    }
 }
 
 .square.possible-move {
@@ -202,6 +254,10 @@
 
 .animal-chess-board.rotated-for-red .piece {
     transform: rotate(180deg);
+}
+
+.animal-chess-board.rotated-for-red .square.den::before {
+    transform: translate(-50%, -50%) rotate(180deg);
 }
 
 /* Game Controls */
