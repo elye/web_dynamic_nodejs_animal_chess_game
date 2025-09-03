@@ -124,6 +124,11 @@ class AnimalChessGame {
         return row === denRow && col === denCol;
     }
 
+    isOwnDenSquare(row, col, color) {
+        const [denRow, denCol] = this.denSquares[color];
+        return row === denRow && col === denCol;
+    }
+
     canAnimalEnterWater(animal) {
         return animal === 'rat'; // Only rats can enter water
     }
@@ -240,6 +245,11 @@ class AnimalChessGame {
         // Check water restrictions
         if (this.isWaterSquare(toRow, toCol) && !this.canAnimalEnterWater(piece.animal)) {
             return { valid: false, reason: 'Only rats can enter water' };
+        }
+
+        // Check den restrictions - animals cannot enter their own den
+        if (this.isOwnDenSquare(toRow, toCol, piece.color)) {
+            return { valid: false, reason: 'Animals cannot enter their own den' };
         }
 
         // Check capture rules
