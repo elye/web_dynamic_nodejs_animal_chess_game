@@ -1,0 +1,484 @@
+/**
+ * Animal Chess Game Manager
+ * Handles game board rendering, piece interactions, and gameplay logic for Animal Chess
+ */
+
+class GameManager {
+    constructor() {
+        this.socket = null;
+        this.roomManager = null;
+        this.gameState = null;
+        this.selectedPiece = null;
+        this.possibleMoves = [];
+        this.isMyTurn = false;
+        this.myColor = null;
+        
+        this.initializeElements();
+        this.attachEventListeners();
+    }
+
+    initializeElements() {
+        // Game elements
+        this.gameBoard = document.getElementById('game-board');
+        this.turnDisplay = document.getElementById('turn-display');
+        this.resetGameBtn = document.getElementById('reset-game');
+        
+        // Player info
+        this.redPlayerName = document.getElementById('red-player-name');
+        this.bluePlayerName = document.getElementById('blue-player-name');
+        this.redScore = document.getElementById('red-score');
+        this.blueScore = document.getElementById('blue-score');
+        
+        // Modals
+        this.gameOverModal = document.getElementById('game-over-modal');
+        this.gameOverTitle = document.getElementById('game-over-title');
+        this.gameOverMessage = document.getElementById('game-over-message');
+        this.consolationMessage = document.getElementById('consolation-message');
+        this.playAgainBtn = document.getElementById('play-again');
+        this.closeModalBtn = document.getElementById('close-modal');
+        
+        this.turnOrderModal = document.getElementById('turn-order-modal');
+        this.playerStartsFirstBtn = document.getElementById('player-starts-first');
+        this.opponentStartsFirstBtn = document.getElementById('opponent-starts-first');
+        
+        this.rulesModal = document.getElementById('rules-modal');
+        this.showRulesBtn = document.getElementById('show-rules');
+        this.closeRulesBtn = document.getElementById('close-rules');
+        
+        // Confetti
+        this.confettiContainer = document.getElementById('confetti-container');
+    }
+
+    attachEventListeners() {
+        // Game controls
+        this.resetGameBtn.addEventListener('click', () => this.requestNewGame());
+        
+        // Modal controls
+        this.playAgainBtn.addEventListener('click', () => this.requestNewGame());
+        this.closeModalBtn.addEventListener('click', () => this.hideGameOverModal());
+        
+        // Turn order selection
+        this.playerStartsFirstBtn.addEventListener('click', () => this.selectTurnOrder('self'));
+        this.opponentStartsFirstBtn.addEventListener('click', () => this.selectTurnOrder('opponent'));
+        
+        // Rules modal
+        this.showRulesBtn.addEventListener('click', () => this.showRulesModal());
+        this.closeRulesBtn.addEventListener('click', () => this.hideRulesModal());
+        
+        // Close modals on background click
+        this.gameOverModal.addEventListener('click', (e) => {
+            if (e.target === this.gameOverModal) this.hideGameOverModal();
+        });
+        
+        this.turnOrderModal.addEventListener('click', (e) => {
+            if (e.target === this.turnOrderModal) {
+                // Don't allow closing turn order modal by clicking background
+            }
+        });
+        
+        this.rulesModal.addEventListener('click', (e) => {
+            if (e.target === this.rulesModal) this.hideRulesModal();
+        });
+    }
+
+    setSocket(socket) {
+        this.socket = socket;
+        this.setupSocketListeners();
+    }
+
+    setRoomManager(roomManager) {
+        this.roomManager = roomManager;
+    }
+
+    setupSocketListeners() {
+        this.socket.on('game-state', (gameState) => this.updateGameState(gameState));
+        this.socket.on('move-made', (data) => this.handleMoveMade(data));
+        this.socket.on('move-error', (data) => this.handleMoveError(data));
+        this.socket.on('game-over', (data) => this.handleGameOver(data));
+        this.socket.on('game-reset', (data) => this.handleGameReset(data));
+        this.socket.on('possible-moves', (data) => this.handlePossibleMoves(data));
+        this.socket.on('show-turn-order-selection', (data) => this.showTurnOrderModal(data));
+        this.socket.on('turn-order-selected', (data) => this.handleTurnOrderSelected(data));
+        this.socket.on('new-game-requested', (data) => this.handleNewGameRequested(data));
+        this.socket.on('new-game-request-cancelled', (data) => this.handleNewGameRequestCancelled(data));
+    }
+
+    updateGameState(gameState) {
+        console.log('Updating game state:', gameState);
+        this.gameState = gameState;
+        
+        // Update room code
+        if (this.roomManager) {
+            this.roomManager.updateRoomCode(gameState.roomCode);
+        }
+        
+        // Update player info
+        this.updatePlayerInfo();
+        
+        // Update turn display
+        this.updateTurnDisplay();
+        
+        // Render board
+        this.renderBoard();
+        
+        // Clear selection when game state updates
+        this.clearSelection();
+    }
+
+    updatePlayerInfo() {
+        const players = Object.values(this.gameState.players);
+        const redPlayer = players.find(p => p.color === 'red');
+        const bluePlayer = players.find(p => p.color === 'blue');
+        
+        if (redPlayer) {
+            this.redPlayerName.textContent = redPlayer.name;
+        }
+        if (bluePlayer) {
+            this.bluePlayerName.textContent = bluePlayer.name;
+        }
+        
+        // Update scores
+        if (this.gameState.scores) {
+            this.redScore.textContent = this.gameState.scores.red || 0;
+            this.blueScore.textContent = this.gameState.scores.blue || 0;
+        }
+        
+        // Determine my color
+        const myPlayerId = this.socket.id;
+        if (this.gameState.players[myPlayerId]) {
+            this.myColor = this.gameState.players[myPlayerId].color;
+        }
+        
+        // Update turn status
+        this.isMyTurn = (this.gameState.currentPlayer === this.myColor) && 
+                        (this.gameState.gameState === 'playing');
+    }
+
+    updateTurnDisplay() {
+        let displayText = '';
+        
+        switch (this.gameState.gameState) {
+            case 'waiting':
+                displayText = 'Waiting for players...';
+                break;
+            case 'turn_selection':
+                displayText = 'Choosing turn order...';
+                break;
+            case 'playing':
+                if (this.isMyTurn) {
+                    displayText = 'Your turn';
+                } else {
+                    const currentPlayerName = Object.entries(this.gameState.players)
+                        .find(([id, player]) => player.color === this.gameState.currentPlayer)?.[1]?.name || 'Opponent';
+                    displayText = `${currentPlayerName}'s turn`;
+                }
+                break;
+            case 'finished':
+                displayText = 'Game finished';
+                break;
+            default:
+                displayText = 'Unknown state';
+        }
+        
+        this.turnDisplay.textContent = displayText;
+    }
+
+    renderBoard() {
+        this.gameBoard.innerHTML = '';
+        
+        // Create 9x7 board (9 rows, 7 columns)
+        for (let row = 0; row < 9; row++) {
+            for (let col = 0; col < 7; col++) {
+                const square = document.createElement('div');
+                square.className = this.getSquareClass(row, col);
+                square.dataset.row = row;
+                square.dataset.col = col;
+                
+                // Add piece if present
+                const piece = this.gameState.board[row][col];
+                if (piece) {
+                    const pieceElement = this.createPieceElement(piece, row, col);
+                    square.appendChild(pieceElement);
+                }
+                
+                // Add click handler
+                square.addEventListener('click', () => this.handleSquareClick(row, col));
+                
+                this.gameBoard.appendChild(square);
+            }
+        }
+    }
+
+    getSquareClass(row, col) {
+        let classes = ['square'];
+        
+        // Water squares
+        if (this.isWaterSquare(row, col)) {
+            classes.push('water');
+        }
+        
+        // Trap squares
+        if (this.isTrapSquare(row, col, 'red')) {
+            classes.push('trap', 'red-trap');
+        } else if (this.isTrapSquare(row, col, 'blue')) {
+            classes.push('trap', 'blue-trap');
+        }
+        
+        // Den squares
+        if (this.isDenSquare(row, col, 'red')) {
+            classes.push('den', 'red-den');
+        } else if (this.isDenSquare(row, col, 'blue')) {
+            classes.push('den', 'blue-den');
+        }
+        
+        // Selection and possible moves
+        if (this.selectedPiece && this.selectedPiece.row === row && this.selectedPiece.col === col) {
+            classes.push('selected');
+        }
+        
+        if (this.isPossibleMove(row, col)) {
+            classes.push('possible-move');
+        }
+        
+        return classes.join(' ');
+    }
+
+    isWaterSquare(row, col) {
+        const waterSquares = [
+            [3, 1], [3, 2], [4, 1], [4, 2], [5, 1], [5, 2],  // Left water
+            [3, 4], [3, 5], [4, 4], [4, 5], [5, 4], [5, 5]   // Right water
+        ];
+        return waterSquares.some(([r, c]) => r === row && c === col);
+    }
+
+    isTrapSquare(row, col, color) {
+        const trapSquares = {
+            'red': [[0, 2], [0, 4], [1, 3]],    // Red traps
+            'blue': [[8, 2], [8, 4], [7, 3]]   // Blue traps
+        };
+        return trapSquares[color].some(([r, c]) => r === row && c === col);
+    }
+
+    isDenSquare(row, col, color) {
+        const denSquares = {
+            'red': [0, 3],
+            'blue': [8, 3]
+        };
+        const [denRow, denCol] = denSquares[color];
+        return row === denRow && col === denCol;
+    }
+
+    isPossibleMove(row, col) {
+        return this.possibleMoves.some(move => move.row === row && move.col === col);
+    }
+
+    createPieceElement(piece, row, col) {
+        const pieceElement = document.createElement('div');
+        pieceElement.className = `piece ${piece.color}-piece`;
+        pieceElement.dataset.animal = piece.animal;
+        
+        // Add animal emoji
+        const emoji = Utils.getAnimalEmoji(piece.animal);
+        pieceElement.textContent = emoji;
+        
+        // Add title with animal info
+        const rank = Utils.getAnimalRank(piece.animal);
+        pieceElement.title = `${piece.color} ${piece.animal} (${rank})`;
+        
+        return pieceElement;
+    }
+
+    handleSquareClick(row, col) {
+        if (!this.isMyTurn) return;
+        
+        const piece = this.gameState.board[row][col];
+        
+        // If clicking on own piece, select it
+        if (piece && piece.color === this.myColor) {
+            this.selectPiece(row, col);
+        } 
+        // If have selected piece and clicking on valid move, make move
+        else if (this.selectedPiece && this.isPossibleMove(row, col)) {
+            this.makeMove(this.selectedPiece.row, this.selectedPiece.col, row, col);
+        }
+        // Otherwise clear selection
+        else {
+            this.clearSelection();
+        }
+    }
+
+    selectPiece(row, col) {
+        this.selectedPiece = { row, col };
+        this.socket.emit('get-possible-moves', { row, col });
+        this.renderBoard(); // Re-render to show selection
+    }
+
+    clearSelection() {
+        this.selectedPiece = null;
+        this.possibleMoves = [];
+        this.renderBoard(); // Re-render to clear highlights
+    }
+
+    makeMove(fromRow, fromCol, toRow, toCol) {
+        this.socket.emit('make-move', { fromRow, fromCol, toRow, toCol });
+        this.clearSelection();
+    }
+
+    requestNewGame() {
+        this.socket.emit('request-new-game');
+    }
+
+    selectTurnOrder(choice) {
+        this.socket.emit('select-turn-order', { choice });
+        this.hideTurnOrderModal();
+    }
+
+    // Socket event handlers
+    handleMoveMade(data) {
+        console.log('Move made:', data);
+        this.updateGameState(data.gameState);
+        
+        // Show capture message if piece was captured
+        if (data.capturedPiece) {
+            const capturedEmoji = Utils.getAnimalEmoji(data.capturedPiece.animal);
+            Utils.showToast(`${capturedEmoji} ${data.capturedPiece.animal} captured!`, 'info');
+        }
+    }
+
+    handleMoveError(data) {
+        console.log('Move error:', data);
+        Utils.showToast(data.message, 'error');
+        this.clearSelection();
+    }
+
+    handleGameOver(data) {
+        console.log('Game over:', data);
+        this.updateGameState(data.gameState);
+        this.showGameOverModal(data.winner);
+    }
+
+    handleGameReset(data) {
+        console.log('Game reset:', data);
+        this.updateGameState(data.gameState);
+        this.hideGameOverModal();
+        Utils.showToast(data.message, 'success');
+    }
+
+    handlePossibleMoves(data) {
+        console.log('Possible moves:', data);
+        this.possibleMoves = data.moves;
+        this.renderBoard(); // Re-render to show possible moves
+    }
+
+    handleTurnOrderSelected(data) {
+        console.log('Turn order selected:', data);
+        this.updateGameState(data.gameState);
+        this.hideTurnOrderModal();
+        Utils.showToast(`${data.startingPlayerName} goes first!`, 'info');
+    }
+
+    handleNewGameRequested(data) {
+        Utils.showToast(`${data.requesterName} wants to start a new game. Click "New Game" to agree.`, 'info', 5000);
+    }
+
+    handleNewGameRequestCancelled(data) {
+        Utils.showToast(`${data.requesterName} cancelled the new game request.`, 'info');
+    }
+
+    // Modal management
+    showGameOverModal(winner) {
+        const isWinner = (winner === this.myColor);
+        const winnerName = Object.entries(this.gameState.players)
+            .find(([id, player]) => player.color === winner)?.[1]?.name || winner;
+        
+        this.gameOverTitle.textContent = isWinner ? '🏆 Victory!' : '💪 Game Over';
+        this.gameOverMessage.textContent = isWinner ? 
+            'Congratulations! You won!' : 
+            `${winnerName} wins!`;
+        
+        // Add consolation message for losers
+        if (!isWinner) {
+            const consolationMessages = [
+                "Don't give up! Every loss is a lesson learned.",
+                "You fought bravely! Victory will be yours next time.",
+                "Great effort! The jungle teaches patience and strategy.",
+                "Well played! The strongest animals learn from defeat.",
+                "Keep practicing! Even the mightiest lions lose sometimes."
+            ];
+            
+            this.consolationMessage.textContent = 
+                consolationMessages[Math.floor(Math.random() * consolationMessages.length)];
+            this.consolationMessage.classList.remove('hidden');
+        } else {
+            this.consolationMessage.classList.add('hidden');
+        }
+        
+        // Style modal based on outcome
+        const modalContent = this.gameOverModal.querySelector('.modal-content');
+        modalContent.className = `modal-content ${isWinner ? 'winner' : 'loser'}`;
+        
+        this.gameOverModal.classList.remove('hidden');
+        
+        // Show confetti for winner
+        if (isWinner) {
+            this.showConfetti();
+        }
+    }
+
+    hideGameOverModal() {
+        this.gameOverModal.classList.add('hidden');
+        this.hideConfetti();
+    }
+
+    showTurnOrderModal(data) {
+        if (data.canChoose) {
+            this.turnOrderModal.classList.remove('hidden');
+        }
+    }
+
+    hideTurnOrderModal() {
+        this.turnOrderModal.classList.add('hidden');
+    }
+
+    showRulesModal() {
+        this.rulesModal.classList.remove('hidden');
+    }
+
+    hideRulesModal() {
+        this.rulesModal.classList.add('hidden');
+    }
+
+    showConfetti() {
+        this.confettiContainer.classList.remove('hidden');
+        
+        // Create confetti pieces
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti-piece';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.animationDelay = Math.random() * 3 + 's';
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            this.confettiContainer.appendChild(confetti);
+        }
+        
+        // Remove confetti after animation
+        setTimeout(() => {
+            this.hideConfetti();
+        }, 5000);
+    }
+
+    hideConfetti() {
+        this.confettiContainer.classList.add('hidden');
+        this.confettiContainer.innerHTML = '';
+    }
+
+    clearGameState() {
+        this.gameState = null;
+        this.selectedPiece = null;
+        this.possibleMoves = [];
+        this.isMyTurn = false;
+        this.myColor = null;
+        this.hideGameOverModal();
+        this.hideTurnOrderModal();
+    }
+}

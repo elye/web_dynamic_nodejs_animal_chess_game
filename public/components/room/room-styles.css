@@ -1,0 +1,193 @@
+/* Room Selection and Management Styles */
+
+/* Room Selection */
+.room-selection {
+    padding: 40px;
+    text-align: center;
+}
+
+.room-card {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.room-card h2 {
+    color: #2c3e50;
+    margin-bottom: 30px;
+    font-size: 1.8rem;
+}
+
+.input-group {
+    margin: 20px 0;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 15px;
+    font-size: 1rem;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #4CAF50;
+}
+
+.room-options {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.room-option h3 {
+    color: #34495e;
+    margin-bottom: 15px;
+}
+
+/* Specific styling for join room section */
+.room-option:last-child .input-group {
+    margin-bottom: 20px;
+}
+
+.room-option:last-child #join-room {
+    margin-top: 10px;
+}
+
+/* Room Info and Header */
+.game-header {
+    background: linear-gradient(135deg, #228B22 0%, #006400 100%);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.game-header h1 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.room-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.room-code-display {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.turn-indicator {
+    font-size: 1.1rem;
+    font-weight: bold;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.turn-indicator.red-turn {
+    background: rgba(231, 76, 60, 0.8);
+}
+
+.turn-indicator.blue-turn {
+    background: rgba(52, 152, 219, 0.8);
+}
+
+/* Buttons */
+.btn {
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #27ae60, #229954);
+    color: white;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+}
+
+.btn-small {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    min-width: auto;
+}
+
+/* Mobile Responsiveness for Room Management */
+@media (max-width: 768px) {
+    .game-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .game-info {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .room-selection {
+        padding: 20px;
+    }
+
+    .room-options {
+        gap: 20px;
+    }
+
+    .btn {
+        padding: 15px 30px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .game-header {
+        padding: 15px;
+    }
+
+    .game-header h1 {
+        font-size: 1.3rem;
+    }
+
+    .room-selection {
+        padding: 15px;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
