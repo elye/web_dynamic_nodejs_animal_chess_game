@@ -132,14 +132,17 @@ class AnimalChessGame {
         const attackerRank = this.animalRanks[attackerAnimal];
         const defenderRank = this.animalRanks[defenderAnimal];
         
-        // Special case: Rat vs Elephant
+        // Rule: Animals on land and water cannot capture each other (different terrains)
+        if (attackerInWater !== defenderInWater) {
+            return false; // One is in water, one is on land - no capture allowed
+        }
+        
+        // Special case: Rat vs Elephant 
         if (attackerAnimal === 'rat' && defenderAnimal === 'elephant') {
             return true;
         }
-        
-        // Special case: Animals in water can only be captured by rats in water
-        if (defenderInWater) {
-            return attackerAnimal === 'rat' && attackerInWater;
+        if (attackerAnimal === 'elephant' && defenderAnimal === 'rat') {
+            return false;
         }
         
         // Animals in traps can be captured by any animal
