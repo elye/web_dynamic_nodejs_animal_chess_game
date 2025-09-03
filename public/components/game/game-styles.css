@@ -330,7 +330,7 @@
 
 /* Animal pieces */
 .piece {
-    font-size: 36px;
+    font-size: 42px;
     cursor: pointer;
     transition: all 0.2s ease;
     user-select: none;
@@ -846,7 +846,7 @@
     }
     
     .piece {
-        font-size: 28px;
+        font-size: 32px;
     }
     
     .game-controls {
@@ -921,7 +921,7 @@
     }
     
     .piece {
-        font-size: 22px;
+        font-size: 26px;
     }
     
     .modal-content {
