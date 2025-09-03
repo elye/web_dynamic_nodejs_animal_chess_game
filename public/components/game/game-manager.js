@@ -29,6 +29,10 @@ class GameManager {
         this.redScore = document.getElementById('red-score');
         this.blueScore = document.getElementById('blue-score');
         
+        // Get score display containers to show/hide them
+        this.redScoreDisplay = this.redPlayerName.parentElement.querySelector('.score-display');
+        this.blueScoreDisplay = this.bluePlayerName.parentElement.querySelector('.score-display');
+        
         // Modals
         this.gameOverModal = document.getElementById('game-over-modal');
         this.gameOverTitle = document.getElementById('game-over-title');
@@ -130,17 +134,25 @@ class GameManager {
         const redPlayer = players.find(p => p.color === 'red');
         const bluePlayer = players.find(p => p.color === 'blue');
         
-        if (redPlayer) {
-            this.redPlayerName.textContent = redPlayer.name;
+        this.redPlayerName.textContent = redPlayer ? redPlayer.name : 'Waiting...';
+        this.bluePlayerName.textContent = bluePlayer ? bluePlayer.name : 'Waiting...';
+        
+        // Show/hide score displays based on player presence
+        if (this.redScoreDisplay) {
+            this.redScoreDisplay.style.display = redPlayer ? 'flex' : 'none';
         }
-        if (bluePlayer) {
-            this.bluePlayerName.textContent = bluePlayer.name;
+        if (this.blueScoreDisplay) {
+            this.blueScoreDisplay.style.display = bluePlayer ? 'flex' : 'none';
         }
         
-        // Update scores
+        // Update scores only for existing players
         if (this.gameState.scores) {
-            this.redScore.textContent = this.gameState.scores.red || 0;
-            this.blueScore.textContent = this.gameState.scores.blue || 0;
+            if (redPlayer) {
+                this.redScore.textContent = this.gameState.scores.red || 0;
+            }
+            if (bluePlayer) {
+                this.blueScore.textContent = this.gameState.scores.blue || 0;
+            }
         }
         
         // Determine my color

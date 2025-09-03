@@ -22,22 +22,18 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 15px 20px;
-    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-    border-radius: 15px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 10px 15px;
+    border-radius: 25px;
+    background: rgba(0, 0, 0, 0.1);
     font-weight: bold;
-    min-width: 200px;
 }
 
 .player-card.red-player {
-    background: linear-gradient(135deg, #ffebee, #ffcdd2);
-    border: 2px solid #e57373;
+    background: rgba(229, 115, 115, 0.2);
 }
 
 .player-card.blue-player {
-    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-    border: 2px solid #64b5f6;
+    background: rgba(100, 181, 246, 0.2);
 }
 
 .player-color {
@@ -55,18 +51,7 @@
     background: #64b5f6;
 }
 
-.score-display {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-left: auto;
-    font-size: 0.9rem;
-}
-
-.score-label {
-    color: #666;
-    font-size: 0.8rem;
-}
+/* Score display removed for cleaner pill design */
 
 /* Animal Chess Board */
 .board-container {
@@ -321,48 +306,115 @@
 /* Turn Order Modal */
 .turn-order-modal {
     max-width: 500px;
+    padding: 40px;
+}
+
+.turn-order-modal h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 2rem;
+}
+
+.turn-order-modal p {
+    color: #7f8c8d;
+    margin-bottom: 30px;
+    font-size: 1.2rem;
 }
 
 .turn-order-options {
     display: flex;
     flex-direction: column;
     gap: 15px;
-    margin: 20px 0;
 }
 
 .turn-option {
     display: flex;
-    flex-direction: column;
     align-items: center;
+    gap: 15px;
     padding: 20px;
-    background: none;
-    border: 2px solid #ddd;
-    border-radius: 10px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    transition: all 0.3s ease;
     cursor: pointer;
-    transition: all 0.3s;
-    text-transform: none;
-    letter-spacing: normal;
+    text-align: left;
+    min-height: 80px;
+    color: #2c3e50;
 }
 
 .turn-option:hover {
-    border-color: #4CAF50;
-    background: rgba(76, 175, 80, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    border-color: #3498db;
+}
+
+.turn-option.btn-primary:hover {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border-color: #2980b9;
+}
+
+.turn-option.btn-secondary:hover {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+    border-color: #7f8c8d;
 }
 
 .turn-option-icon {
     font-size: 2rem;
-    margin-bottom: 10px;
+    flex-shrink: 0;
+    color: #34495e;
 }
 
 .turn-option-text {
+    font-size: 1.3rem;
     font-weight: bold;
+    display: block;
     margin-bottom: 5px;
+    color: #2c3e50;
 }
 
 .turn-option-desc {
-    font-size: 0.9rem;
-    color: #666;
-    font-weight: normal;
+    font-size: 0.95rem;
+    opacity: 0.9;
+    display: block;
+    color: #34495e;
+}
+
+.turn-option:hover .turn-option-text,
+.turn-option:hover .turn-option-desc {
+    color: inherit;
+}
+
+/* Focus and active states for better accessibility */
+.turn-option:focus {
+    outline: 3px solid #3498db;
+    outline-offset: 2px;
+}
+
+.turn-option:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Disabled state styling */
+.turn-option:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.turn-option:disabled:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: transparent;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.turn-option:disabled .turn-option-text,
+.turn-option:disabled .turn-option-desc,
+.turn-option:disabled .turn-option-icon {
+    color: #7f8c8d;
 }
 
 /* Rules Modal */
@@ -458,7 +510,6 @@
     }
     
     .player-card {
-        min-width: auto;
         width: 100%;
         max-width: 300px;
     }
@@ -496,12 +547,40 @@
         margin: 20px;
     }
     
+    /* Mobile responsiveness for turn order modal */
+    .turn-order-modal {
+        max-width: 90%;
+        padding: 30px 20px;
+    }
+
+    .turn-order-modal h2 {
+        font-size: 1.7rem;
+    }
+
     .turn-order-options {
         gap: 10px;
     }
     
     .turn-option {
+        min-height: 70px;
         padding: 15px;
+        gap: 12px;
+        color: #2c3e50;
+    }
+
+    .turn-option-icon {
+        font-size: 1.8rem;
+        color: #34495e;
+    }
+
+    .turn-option-text {
+        font-size: 1.1rem;
+        color: #2c3e50;
+    }
+
+    .turn-option-desc {
+        font-size: 0.9rem;
+        color: #34495e;
     }
     
     .animal-hierarchy {
