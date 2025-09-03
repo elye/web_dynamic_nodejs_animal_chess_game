@@ -95,8 +95,30 @@
 }
 
 .square:hover {
-    background: #F0E68C;
-    transform: scale(1.05);
+    box-shadow: inset 0 0 0 3px #F0E68C, inset 0 0 10px rgba(240, 230, 140, 0.5);
+}
+
+.square:hover::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    background: rgba(240, 230, 140, 0.3);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.square.possible-move:hover::after {
+    width: 16px;
+    height: 16px;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+
+.square.possible-move:hover {
+    box-shadow: inset 0 0 0 3px #4CAF50, inset 0 0 15px rgba(76, 175, 80, 0.5);
 }
 
 /* Special terrain squares */
@@ -176,17 +198,69 @@
     color: #0d47a1;
 }
 
+/* Den Hover Effects */
+.square.den:hover {
+    transform: scale(1.02);
+    transition: all 0.3s ease;
+}
+
+.square.den:hover::before {
+    font-size: 2.7rem;
+    animation: den-pulse 0.8s ease-in-out infinite alternate;
+    transition: font-size 0.3s ease;
+}
+
+.square.red-den:hover {
+    box-shadow: 0 0 30px rgba(183, 28, 28, 0.9), inset 0 0 35px rgba(255, 255, 255, 0.3);
+}
+
+.square.blue-den:hover {
+    box-shadow: 0 0 30px rgba(13, 71, 161, 0.9), inset 0 0 35px rgba(255, 255, 255, 0.3);
+}
+
+/* Den hover animation for rotated board */
+.animal-chess-board.rotated-for-red .square.den:hover::before {
+    transform: translate(-50%, -50%) rotate(180deg);
+    font-size: 2.7rem;
+    animation: den-pulse-rotated 0.8s ease-in-out infinite alternate;
+}
+
 /* Selection and move indicators */
 .square.selected {
-    background: #FFD700 !important;
-    border: 3px solid #FFA500 !important;
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+    box-shadow: inset 0 0 0 4px #FFD700, inset 0 0 15px rgba(255, 215, 0, 0.4), 0 0 15px rgba(255, 215, 0, 0.7);
     animation: glow 1s ease-in-out infinite alternate;
 }
 
+.square.selected::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    background: rgba(255, 215, 0, 0.2);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1;
+    animation: selected-inner-glow 1s ease-in-out infinite alternate;
+}
+
 @keyframes glow {
-    from { box-shadow: 0 0 15px rgba(255, 215, 0, 0.7); }
-    to { box-shadow: 0 0 25px rgba(255, 215, 0, 1); }
+    from { 
+        box-shadow: inset 0 0 0 4px #FFD700, inset 0 0 15px rgba(255, 215, 0, 0.4), 0 0 15px rgba(255, 215, 0, 0.7);
+    }
+    to { 
+        box-shadow: inset 0 0 0 4px #FFA500, inset 0 0 25px rgba(255, 165, 0, 0.6), 0 0 25px rgba(255, 215, 0, 1);
+    }
+}
+
+@keyframes selected-inner-glow {
+    from { 
+        background: rgba(255, 215, 0, 0.2);
+    }
+    to { 
+        background: rgba(255, 165, 0, 0.3);
+    }
 }
 
 @keyframes den-shimmer {
@@ -200,17 +274,58 @@
     }
 }
 
+@keyframes den-pulse {
+    0% {
+        opacity: 0.6;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.05);
+    }
+}
+
+@keyframes den-pulse-rotated {
+    0% {
+        opacity: 0.6;
+        transform: translate(-50%, -50%) rotate(180deg) scale(1);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(180deg) scale(1.05);
+    }
+}
+
 .square.possible-move {
-    background: rgba(76, 175, 80, 0.8) !important;
-    border: 3px solid #4CAF50 !important;
+    box-shadow: inset 0 0 0 3px #4CAF50, inset 0 0 10px rgba(76, 175, 80, 0.3);
+}
+
+.square.possible-move::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    background: rgba(76, 175, 80, 0.4);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .square.possible-move::after {
-    content: '●';
-    color: white;
-    font-size: 20px;
+    content: '';
     position: absolute;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+    z-index: 2;
+    transition: all 0.2s ease;
 }
 
 /* Animal pieces */
@@ -229,10 +344,12 @@
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
     font-weight: bold;
     line-height: 1;
+    z-index: 10;
 }
 
 .piece:hover {
     transform: scale(1.1);
+    z-index: 20;
 }
 
 .red-piece {
@@ -254,6 +371,11 @@
 
 .animal-chess-board.rotated-for-red .piece {
     transform: rotate(180deg);
+}
+
+.animal-chess-board.rotated-for-red .piece:hover {
+    transform: rotate(180deg) scale(1.1);
+    z-index: 20;
 }
 
 .animal-chess-board.rotated-for-red .square.den::before {
