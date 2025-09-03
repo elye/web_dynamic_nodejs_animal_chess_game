@@ -2,11 +2,11 @@
 
 /* Game Container */
 .game-container {
-    padding: 20px;
+    padding: 15px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 15px;
 }
 
 /* Player Info */
@@ -14,8 +14,8 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
-    max-width: 600px;
-    margin-bottom: 10px;
+    max-width: 700px;
+    margin-bottom: 5px;
 }
 
 .player-card {
@@ -72,14 +72,12 @@
 .board-container {
     display: flex;
     justify-content: center;
-    margin: 20px 0;
+    margin: 10px 0;
     position: relative;
     background: #2c3e50;
-    border: 4px solid #2c3e50;
+    border: 2px solid #2c3e50;
     border-radius: 10px;
     overflow: hidden;
-    max-width: 90vw;
-    max-height: 90vw;
     box-sizing: border-box;
 }
 
@@ -87,13 +85,14 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     grid-template-rows: repeat(9, 1fr);
-    gap: 2px;
+    gap: 1px;
     background: #2c3e50;
-    padding: 10px;
+    padding: 8px;
     border-radius: 6px;
-    width: 100%;
-    max-width: 600px;
-    aspect-ratio: 7/9;
+    width: 420px;
+    height: 540px;
+    max-width: 95vw;
+    max-height: 95vh;
 }
 
 .square {
@@ -105,7 +104,9 @@
     cursor: pointer;
     transition: all 0.2s ease;
     position: relative;
-    min-height: 50px;
+    aspect-ratio: 1;
+    min-height: 0;
+    min-width: 0;
 }
 
 .square:hover {
@@ -177,7 +178,7 @@
 
 /* Animal pieces */
 .piece {
-    font-size: 24px;
+    font-size: 36px;
     cursor: pointer;
     transition: all 0.2s ease;
     user-select: none;
@@ -188,7 +189,9 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    font-weight: bold;
+    line-height: 1;
 }
 
 .piece:hover {
@@ -197,29 +200,31 @@
 
 .red-piece {
     background: radial-gradient(circle, #ffcdd2, #e57373);
-    border: 2px solid #c62828;
+    border: 3px solid #c62828;
+    color: #8b0000;
 }
 
 .blue-piece {
     background: radial-gradient(circle, #bbdefb, #64b5f6);
-    border: 2px solid #1565c0;
+    border: 3px solid #1565c0;
+    color: #0d47a1;
 }
 
 /* Game Controls */
 .game-controls {
     display: flex;
     gap: 15px;
-    margin-top: 10px;
+    margin-top: 5px;
 }
 
 /* Game Messages */
 .game-messages {
     max-height: 150px;
     overflow-y: auto;
-    padding: 10px 20px;
+    padding: 8px 15px;
     background: #f8f9fa;
     border-radius: 10px;
-    margin: 10px 20px;
+    margin: 8px 15px;
 }
 
 .game-message {
@@ -434,7 +439,7 @@
 /* Mobile Responsiveness */
 @media (max-width: 768px) {
     .game-container {
-        padding: 15px;
+        padding: 10px;
     }
     
     .players-info {
@@ -450,25 +455,26 @@
     }
     
     .board-container {
-        width: 100%;
+        width: auto;
         height: auto;
-        max-width: 400px;
-        max-height: 400px;
-        gap: 1px;
-        border-width: 4px;
     }
     
     .animal-chess-board {
-        max-width: 350px;
+        width: 350px;
+        height: 450px;
+        max-width: 90vw;
+        max-height: 90vh;
         gap: 1px;
     }
     
     .square {
-        min-height: 40px;
+        aspect-ratio: 1;
+        min-height: 0;
+        min-width: 0;
     }
     
     .piece {
-        font-size: 20px;
+        font-size: 28px;
     }
     
     .game-controls {
@@ -496,23 +502,26 @@
 
 @media (max-width: 480px) {
     .board-container {
-        max-width: 300px;
-        max-height: 300px;
-        gap: 1px;
-        border-width: 4px;
+        width: auto;
+        height: auto;
     }
     
     .animal-chess-board {
-        max-width: 280px;
+        width: 262px;
+        height: 338px;
+        max-width: 85vw;
+        max-height: 85vh;
         gap: 1px;
     }
     
     .square {
-        min-height: 32px;
+        aspect-ratio: 1;
+        min-height: 0;
+        min-width: 0;
     }
     
     .piece {
-        font-size: 16px;
+        font-size: 22px;
     }
     
     .modal-content {
