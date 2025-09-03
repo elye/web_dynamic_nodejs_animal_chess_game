@@ -32,7 +32,7 @@
 }
 
 .input-group input:focus {
-    border-color: #4CAF50;
+    border-color: #3498db;
 }
 
 .room-options {
@@ -58,7 +58,7 @@
 
 /* Room Info and Header */
 .game-header {
-    background: linear-gradient(135deg, #228B22 0%, #006400 100%);
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
     color: white;
     padding: 20px;
     text-align: center;
@@ -105,6 +105,113 @@
     background: rgba(52, 152, 219, 0.8);
 }
 
+/* Toast Container */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: 400px;
+    max-width: 90vw;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Toast Notifications */
+.toast {
+    background: rgba(0, 0, 0, 0.3);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    border: 2px solid transparent;
+    backdrop-filter: blur(20px);
+    max-width: 100%;
+    word-wrap: break-word;
+    
+    /* Initial state - hidden */
+    opacity: 0;
+    transform: translateY(-20px) scale(0.9);
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.toast-show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.toast-hide {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.9);
+}
+
+.toast-info {
+    background: rgba(52, 152, 219, 0.4);
+    border-color: rgba(52, 152, 219, 0.6);
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.toast-success {
+    background: rgba(46, 204, 113, 0.4);
+    border-color: rgba(46, 204, 113, 0.6);
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.toast-error {
+    background: rgba(231, 76, 60, 0.4);
+    border-color: rgba(231, 76, 60, 0.6);
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Connection Status */
+.connection-status {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px 15px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-size: 0.9rem;
+    z-index: 1000;
+}
+
+.status-indicator {
+    font-size: 1.2rem;
+}
+
+.status-indicator.connected {
+    color: #27ae60;
+}
+
+.status-indicator.disconnected {
+    color: #e74c3c;
+}
+
+.status-indicator.connecting {
+    color: #f39c12;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
 /* Buttons */
 .btn {
     padding: 12px 24px;
@@ -124,7 +231,7 @@
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #4CAF50, #45a049);
+    background: linear-gradient(135deg, #3498db, #2980b9);
     color: white;
 }
 
@@ -166,6 +273,24 @@
 
     .room-options {
         gap: 20px;
+    }
+
+    .toast-container {
+        width: 300px;
+        top: 15px;
+    }
+
+    .toast {
+        font-size: 13px;
+        padding: 12px 18px;
+    }
+
+    .connection-status {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        margin: 20px;
+        justify-content: center;
     }
 
     .btn {

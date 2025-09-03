@@ -7,7 +7,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #228B22 0%, #006400 50%, #8B4513 100%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -38,7 +38,7 @@ body {
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background: #4CAF50;
+    background: #3498db;
     color: white;
     border: none;
     font-size: 20px;
@@ -49,56 +49,8 @@ body {
 }
 
 .rules-button:hover {
-    background: #45a049;
+    background: #2980b9;
     transform: scale(1.1);
-}
-
-/* Toast Messages */
-.toast-container {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 10000;
-}
-
-.toast {
-    background: #333;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 8px;
-    margin-bottom: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transform: translateX(400px);
-    opacity: 0;
-    transition: all 0.3s ease;
-    max-width: 300px;
-    word-wrap: break-word;
-}
-
-.toast-show {
-    transform: translateX(0);
-    opacity: 1;
-}
-
-.toast-hide {
-    transform: translateX(400px);
-    opacity: 0;
-}
-
-.toast-success {
-    background: #4CAF50;
-}
-
-.toast-error {
-    background: #f44336;
-}
-
-.toast-warning {
-    background: #ff9800;
-}
-
-.toast-info {
-    background: #2196F3;
 }
 
 /* Connection Status */
@@ -166,15 +118,5 @@ body {
         left: 15px;
         font-size: 11px;
         padding: 6px 10px;
-    }
-    
-    .toast-container {
-        top: 15px;
-        right: 15px;
-        left: 15px;
-    }
-    
-    .toast {
-        max-width: none;
     }
 }
