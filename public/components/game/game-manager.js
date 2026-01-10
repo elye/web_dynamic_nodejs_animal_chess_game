@@ -7,6 +7,7 @@ class GameManager {
     constructor() {
         this.socket = null;
         this.roomManager = null;
+        this.sessionId = null;
         this.gameState = null;
         this.selectedPiece = null;
         this.possibleMoves = [];
@@ -94,6 +95,10 @@ class GameManager {
         this.roomManager = roomManager;
     }
 
+    setSessionId(sessionId) {
+        this.sessionId = sessionId;
+    }
+
     setupSocketListeners() {
         this.socket.on('game-state', (gameState) => this.updateGameState(gameState));
         this.socket.on('move-made', (data) => this.handleMoveMade(data));
@@ -130,12 +135,54 @@ class GameManager {
     }
 
     updatePlayerInfo() {
-        const players = Object.values(this.gameState.players);
-        const redPlayer = players.find(p => p.color === 'red');
-        const bluePlayer = players.find(p => p.color === 'blue');
+        if (!this.gameState) return;
         
-        this.redPlayerName.textContent = redPlayer ? redPlayer.name : 'Waiting...';
-        this.bluePlayerName.textContent = bluePlayer ? bluePlayer.name : 'Waiting...';
+        // Get active countdown states from room manager
+        const countdowns = this.roomManager ? this.roomManager.getDisconnectCountdowns() : {};
+        
+        const players = this.gameState.players;
+        const redPlayer = Object.values(players).find(p => p.color === 'red');
+        const bluePlayer = Object.values(players).find(p => p.color === 'blue');
+        
+        // Update red player name with disconnection status
+        if (redPlayer) {
+            const redSessionId = Object.keys(players).find(id => players[id] === redPlayer);
+            const redText = redPlayer.name;
+            let redStatus = '';
+            
+            if (redPlayer.disconnected && countdowns[redSessionId] !== undefined) {
+                // Use the live countdown value
+                redStatus = ` (disconnected... ${countdowns[redSessionId]}s)`;
+            } else if (redPlayer.disconnected) {
+                redStatus = ' (disconnected)';
+            }
+            
+            this.redPlayerName.textContent = redText + redStatus;
+            this.redPlayerName.classList.toggle('disconnected', redPlayer.disconnected);
+        } else {
+            this.redPlayerName.textContent = 'Waiting...';
+            this.redPlayerName.classList.remove('disconnected');
+        }
+        
+        // Update blue player name with disconnection status
+        if (bluePlayer) {
+            const blueSessionId = Object.keys(players).find(id => players[id] === bluePlayer);
+            const blueText = bluePlayer.name;
+            let blueStatus = '';
+            
+            if (bluePlayer.disconnected && countdowns[blueSessionId] !== undefined) {
+                // Use the live countdown value
+                blueStatus = ` (disconnected... ${countdowns[blueSessionId]}s)`;
+            } else if (bluePlayer.disconnected) {
+                blueStatus = ' (disconnected)';
+            }
+            
+            this.bluePlayerName.textContent = blueText + blueStatus;
+            this.bluePlayerName.classList.toggle('disconnected', bluePlayer.disconnected);
+        } else {
+            this.bluePlayerName.textContent = 'Waiting...';
+            this.bluePlayerName.classList.remove('disconnected');
+        }
         
         // Show/hide score displays based on player presence
         if (this.redScoreDisplay) {
@@ -155,10 +202,9 @@ class GameManager {
             }
         }
         
-        // Determine my color
-        const myPlayerId = this.socket.id;
-        if (this.gameState.players[myPlayerId]) {
-            this.myColor = this.gameState.players[myPlayerId].color;
+        // Determine my color using sessionId
+        if (this.sessionId && players[this.sessionId]) {
+            this.myColor = players[this.sessionId].color;
         }
         
         // Update turn status
@@ -585,5 +631,10 @@ class GameManager {
         
         this.hideGameOverModal();
         this.hideTurnOrderModal();
+    }
+
+    updateDisconnectCountdown(sessionId, remainingSeconds) {
+        // Refresh player info display with updated countdown
+        this.updatePlayerInfo();
     }
 }

@@ -78,35 +78,79 @@ class AnimalChessGame {
         return board;
     }
 
-    addPlayer(playerId, playerName) {
+    addPlayer(sessionId, playerName, socketId) {
+        // Check if player is reconnecting
+        if (this.players[sessionId]) {
+            const player = this.players[sessionId];
+            // Player reconnecting - mark as connected
+            player.disconnected = false;
+            player.disconnectTime = null;
+            
+            return { reconnected: true, color: player.color };
+        }
+        
+        // New player joining
         if (Object.keys(this.players).length >= 2) {
-            return false;
+            return { success: false };
         }
 
-        const color = Object.keys(this.players).length === 0 ? 'red' : 'blue';
-        this.players[playerId] = { name: playerName, color: color };
+        // Assign color: if room is empty, assign red. Otherwise, assign the opposite of existing player
+        let color;
+        if (Object.keys(this.players).length === 0) {
+            color = 'red';
+        } else {
+            // Find the existing player's color and assign the opposite
+            const existingPlayer = Object.values(this.players)[0];
+            color = existingPlayer.color === 'red' ? 'blue' : 'red';
+        }
+        
+        this.players[sessionId] = { 
+            name: playerName, 
+            color: color,
+            disconnected: false,
+            disconnectTime: null
+        };
         
         if (Object.keys(this.players).length === 2) {
             // Both players joined - prepare for turn order selection
             this.gameState = 'turn_selection';
             this.waitingForTurnOrderSelection = true;
             
-            // The first player (red) gets to choose turn order
-            const redPlayer = Object.entries(this.players).find(([id, player]) => player.color === 'red');
-            this.turnOrderSelector = redPlayer[0];
+            // The player who was already in the room gets to choose turn order
+            // (this is the first sessionId we find that isn't the current one)
+            const existingPlayer = Object.keys(this.players).find(id => id !== sessionId);
+            this.turnOrderSelector = existingPlayer || sessionId;
+        }
+        
+        return { success: true, color: color };
+    }
+
+    markPlayerDisconnected(sessionId) {
+        if (!this.players[sessionId]) return null;
+        
+        const player = this.players[sessionId];
+        player.disconnected = true;
+        player.disconnectTime = Date.now();
+        
+        return player;
+    }
+    
+    removePlayer(sessionId) {
+        delete this.players[sessionId];
+        if (this.newGameRequests) {
+            this.newGameRequests.delete(sessionId);
+        }
+        
+        // Check if we should reset game state
+        const activePlayers = Object.values(this.players).filter(p => !p.disconnected).length;
+        if (activePlayers === 0) {
+            this.gameState = 'finished';
+        } else if (activePlayers === 1 && this.gameState === 'playing') {
+            // One player left, go back to waiting
+            this.gameState = 'waiting';
         }
         
         return true;
-    }
-
-    removePlayer(playerId) {
-        delete this.players[playerId];
-        if (this.newGameRequests) {
-            this.newGameRequests.delete(playerId);
-        }
-        if (Object.keys(this.players).length === 0) {
-            this.gameState = 'finished';
-        }
     }
 
     isWaterSquare(row, col) {
@@ -206,9 +250,9 @@ class AnimalChessGame {
         return false;
     }
 
-    isValidMove(fromRow, fromCol, toRow, toCol, playerId) {
+    isValidMove(fromRow, fromCol, toRow, toCol, sessionId) {
         // Check if it's player's turn
-        if (this.players[playerId].color !== this.currentPlayer) {
+        if (this.players[sessionId].color !== this.currentPlayer) {
             return { valid: false, reason: 'Not your turn' };
         }
 
@@ -266,10 +310,10 @@ class AnimalChessGame {
         return { valid: true, type: targetPiece ? 'capture' : 'move' };
     }
 
-    makeMove(fromRow, fromCol, toRow, toCol, playerId) {
-        const validation = this.isValidMove(fromRow, fromCol, toRow, toCol, playerId);
-        if (!validation.valid) {
-            return { success: false, reason: validation.reason };
+    makeMove(fromRow, fromCol, toRow, toCol, sessionId) {
+        const moveValidation = this.isValidMove(fromRow, fromCol, toRow, toCol, sessionId);
+        if (!moveValidation.valid) {
+            return { success: false, reason: moveValidation.reason };
         }
 
         const piece = this.board[fromRow][fromCol];
@@ -395,13 +439,13 @@ class AnimalChessGame {
         return moves;
     }
 
-    selectTurnOrder(playerId, choice) {
+    selectTurnOrder(sessionId, choice) {
         // Only the designated selector can choose turn order
-        if (playerId !== this.turnOrderSelector || !this.waitingForTurnOrderSelection) {
+        if (sessionId !== this.turnOrderSelector || !this.waitingForTurnOrderSelection) {
             return { success: false, reason: 'Not authorized to select turn order' };
         }
 
-        const selectorPlayer = this.players[playerId];
+        const selectorPlayer = this.players[sessionId];
         
         if (choice === 'self') {
             // Selector starts first - keep their color as current player
@@ -449,15 +493,17 @@ class AnimalChessGame {
         }
     }
 
-    requestNewGame(playerId) {
+    requestNewGame(sessionId) {
         if (!this.newGameRequests) {
             this.newGameRequests = new Set();
         }
         
-        this.newGameRequests.add(playerId);
+        this.newGameRequests.add(sessionId);
         
         // Check if both players have requested a new game
-        const playerCount = Object.keys(this.players).length;
+        const activePlayers = Object.keys(this.players).filter(id => !this.players[id].disconnected);
+        const playerCount = activePlayers.length;
+        
         if (playerCount === 2 && this.newGameRequests.size === 2) {
             // Both players agreed, reset the game
             this.resetGame();
@@ -472,9 +518,9 @@ class AnimalChessGame {
         }
     }
 
-    cancelNewGameRequest(playerId) {
+    cancelNewGameRequest(sessionId) {
         if (this.newGameRequests) {
-            this.newGameRequests.delete(playerId);
+            this.newGameRequests.delete(sessionId);
         }
     }
 

@@ -51,6 +51,17 @@
     background: #64b5f6;
 }
 
+/* Player name styling */
+.player-card .player-name {
+    transition: all 0.3s;
+}
+
+.player-card .player-name.disconnected {
+    color: #e74c3c;
+    font-style: italic;
+    opacity: 0.7;
+}
+
 /* Score display removed for cleaner pill design */
 
 /* Animal Chess Board */

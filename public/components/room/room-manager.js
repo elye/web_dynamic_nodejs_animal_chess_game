@@ -8,7 +8,10 @@ class RoomManager {
         this.socket = null;
         this.playerName = '';
         this.roomCode = '';
+        this.sessionId = null;
         this.gameManager = null; // Will be set by main script
+        this.disconnectTimers = {};
+        this.disconnectCountdowns = {};
         
         this.initializeElements();
         this.attachEventListeners();
@@ -64,10 +67,40 @@ class RoomManager {
         this.gameManager = gameManager;
     }
 
+    setSessionId(sessionId) {
+        this.sessionId = sessionId;
+    }
+
     setupSocketListeners() {
         this.socket.on('connect', () => {
             console.log('Connected to server');
             this.updateConnectionStatus('connected', 'Connected');
+            
+            // Auto-rejoin if we have saved room data
+            const savedRoomCode = localStorage.getItem('animal_chess_room_code');
+            const savedPlayerName = localStorage.getItem('animal_chess_player_name');
+            
+            if (savedRoomCode && savedPlayerName && !this.roomCode) {
+                console.log('Auto-reconnecting to saved room:', savedRoomCode);
+                this.socket.emit('join-room', { 
+                    roomCode: savedRoomCode, 
+                    playerName: savedPlayerName, 
+                    sessionId: this.sessionId 
+                });
+                // Don't call joinRoomWithCode here to avoid re-saving to localStorage
+            }
+        });
+
+        this.socket.on('reconnect', () => {
+            console.log('Reconnected to server');
+            this.updateConnectionStatus('connected', 'Reconnected');
+            Utils.showToast('Reconnected to server!', 'success');
+        });
+
+        this.socket.on('reconnect_failed', () => {
+            console.log('Reconnection failed');
+            this.updateConnectionStatus('disconnected', 'Connection Failed');
+            Utils.showToast('Unable to reconnect. Please refresh the page.', 'error');
         });
 
         this.socket.on('disconnect', () => {
@@ -80,10 +113,25 @@ class RoomManager {
             console.log('Connection error');
             this.updateConnectionStatus('disconnected', 'Connection Error');
         });
+        
+        // Handle server request to clear session data
+        this.socket.on('clear-session-data', () => {
+            console.log('Clearing session data as requested by server');
+            localStorage.removeItem('animal_chess_room_code');
+            localStorage.removeItem('animal_chess_player_name');
+            this.roomCode = '';
+            this.playerName = '';
+            this.showRoomSelection();
+        });
 
         // Room-specific events
         this.socket.on('player-joined', (data) => this.handlePlayerJoined(data));
         this.socket.on('player-left', (data) => this.handlePlayerLeft(data));
+        this.socket.on('player-disconnected', (data) => this.handlePlayerDisconnected(data));
+        this.socket.on('player-reconnected', (data) => this.handlePlayerReconnected(data));
+        this.socket.on('player-removed', (data) => this.handlePlayerRemoved(data));
+        this.socket.on('session-removed', (data) => this.handleSessionRemoved(data));
+        this.socket.on('reconnected', (data) => this.handleReconnected(data));
         this.socket.on('error', (data) => this.handleError(data));
 
         this.updateConnectionStatus('connecting', 'Connecting...');
@@ -137,11 +185,20 @@ class RoomManager {
     joinRoomWithCode(roomCode, playerName) {
         this.playerName = playerName;
         this.roomCode = roomCode;
-        this.socket.emit('join-room', { roomCode, playerName });
+        
+        // Persist room data for auto-reconnection
+        localStorage.setItem('animal_chess_room_code', roomCode);
+        localStorage.setItem('animal_chess_player_name', playerName);
+        
+        this.socket.emit('join-room', { roomCode, playerName, sessionId: this.sessionId });
     }
 
     leaveRoom() {
         if (confirm('Are you sure you want to leave the room?')) {
+            // Clear persisted room data
+            localStorage.removeItem('animal_chess_room_code');
+            localStorage.removeItem('animal_chess_player_name');
+            
             this.socket.disconnect();
             this.socket.connect();
             this.showRoomSelection();
@@ -197,6 +254,146 @@ class RoomManager {
         Utils.showToast('Player left the room', 'info');
     }
 
+    handlePlayerDisconnected(data) {
+        console.log('Player disconnected:', data);
+        
+        // Clear any existing timer for this session
+        if (this.disconnectTimers[data.sessionId]) {
+            clearInterval(this.disconnectTimers[data.sessionId]);
+        }
+        
+        // Start countdown display
+        const gracePeriodSeconds = Math.floor(data.gracePeriod / 1000);
+        let remainingSeconds = gracePeriodSeconds;
+        
+        // Store countdown state BEFORE updating game state
+        this.disconnectCountdowns[data.sessionId] = remainingSeconds;
+        
+        // Update game state (this will now have access to countdown state)
+        if (this.gameManager) {
+            this.gameManager.updateGameState(data.gameState);
+        }
+        
+        // Show initial message
+        Utils.showToast(`${data.playerName} disconnected. Waiting ${remainingSeconds}s for reconnection...`, 'warning');
+        
+        // Update UI every second
+        this.disconnectTimers[data.sessionId] = setInterval(() => {
+            remainingSeconds--;
+            this.disconnectCountdowns[data.sessionId] = remainingSeconds;
+            
+            if (remainingSeconds > 0) {
+                // Update player name display with countdown
+                if (this.gameManager) {
+                    this.gameManager.updatePlayerInfo();
+                }
+            } else {
+                clearInterval(this.disconnectTimers[data.sessionId]);
+                delete this.disconnectTimers[data.sessionId];
+                delete this.disconnectCountdowns[data.sessionId];
+            }
+        }, 1000);
+    }
+
+    handlePlayerReconnected(data) {
+        console.log('Player reconnected:', data);
+        
+        // Find all disconnected players and clear their timers
+        const sessionIds = Object.keys(data.players);
+        for (const sessionId of sessionIds) {
+            const player = data.players[sessionId];
+            // If this player has a timer BUT is no longer disconnected, clear it
+            if (this.disconnectTimers[sessionId] && !player.disconnected) {
+                clearInterval(this.disconnectTimers[sessionId]);
+                delete this.disconnectTimers[sessionId];
+                delete this.disconnectCountdowns[sessionId];
+            }
+        }
+        
+        if (this.gameManager) {
+            this.gameManager.updateGameState(data.gameState);
+            // Explicitly update player info to refresh countdown display
+            this.gameManager.updatePlayerInfo();
+        }
+        
+        Utils.showToast('Opponent reconnected!', 'success');
+    }
+
+    handlePlayerRemoved(data) {
+        console.log('Player removed after timeout:', data);
+        
+        // Clear timer if exists
+        if (this.disconnectTimers[data.sessionId]) {
+            clearInterval(this.disconnectTimers[data.sessionId]);
+            delete this.disconnectTimers[data.sessionId];
+            delete this.disconnectCountdowns[data.sessionId];
+        }
+        
+        // If the removed player is us, clear our room data
+        if (data.sessionId === this.sessionId) {
+            localStorage.removeItem('animal_chess_room_code');
+            localStorage.removeItem('animal_chess_player_name');
+            this.roomCode = '';
+            this.playerName = '';
+            this.showRoomSelection();
+            Utils.showToast('You were removed from the room due to disconnection. Please rejoin.', 'warning');
+        } else {
+            if (this.gameManager) {
+                this.gameManager.updateGameState(data.gameState);
+            }
+            Utils.showToast(`${data.playerName} was removed due to disconnection timeout`, 'info');
+        }
+    }
+
+    handleSessionRemoved(data) {
+        console.log('Session removed:', data);
+        
+        // If this is our session, clear local storage
+        if (data.sessionId === this.sessionId && data.roomCode === this.roomCode) {
+            localStorage.removeItem('animal_chess_room_code');
+            localStorage.removeItem('animal_chess_player_name');
+            this.roomCode = '';
+            this.playerName = '';
+            this.showRoomSelection();
+            Utils.showToast('You were removed from the room due to timeout', 'error');
+        }
+    }
+
+    handleReconnected(data) {
+        console.log('Successfully reconnected:', data);
+        
+        if (this.gameManager) {
+            this.gameManager.updateGameState(data.gameState);
+            
+            // Show disconnect info for other players if any
+            if (data.disconnectedPlayers && data.disconnectedPlayers.length > 0) {
+                data.disconnectedPlayers.forEach(disconnectedPlayer => {
+                    this.disconnectCountdowns[disconnectedPlayer.sessionId] = disconnectedPlayer.remainingSeconds;
+                    
+                    // Start countdown for other disconnected players
+                    this.disconnectTimers[disconnectedPlayer.sessionId] = setInterval(() => {
+                        const remaining = --this.disconnectCountdowns[disconnectedPlayer.sessionId];
+                        
+                        if (this.gameManager) {
+                            this.gameManager.updateDisconnectCountdown(disconnectedPlayer.sessionId, remaining);
+                        }
+                        
+                        if (remaining <= 0) {
+                            clearInterval(this.disconnectTimers[disconnectedPlayer.sessionId]);
+                            delete this.disconnectTimers[disconnectedPlayer.sessionId];
+                            delete this.disconnectCountdowns[disconnectedPlayer.sessionId];
+                        }
+                    }, 1000);
+                });
+            }
+        }
+        
+        this.showGameContainer();
+        this.updateRoomCode(this.roomCode);
+        
+        Utils.showToast(data.message, 'success');
+    }
+
     handleError(data) {
         console.log('Error:', data);
         Utils.showToast(data.message, 'error');
@@ -205,5 +402,9 @@ class RoomManager {
     updateRoomCode(roomCode) {
         this.roomCode = roomCode;
         this.currentRoomCode.textContent = roomCode;
+    }
+
+    getDisconnectCountdowns() {
+        return this.disconnectCountdowns;
     }
 }
